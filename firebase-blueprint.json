@@ -1,0 +1,521 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated by owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Online markdown note with visibility controls for private, unlisted link, or public sharing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100000
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 6 short topic tags."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "unlisted", "public"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "wordCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "excerpt",
+        "tags",
+        "visibility",
+        "ownerId",
+        "ownerName",
+        "wordCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NoteMember": {
+      "title": "NoteMember",
+      "description": "Collaborator membership record under a note subcollection without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["viewer", "editor"]
+        },
+        "inviteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "ownerId", "displayName", "role", "inviteId", "addedAt"]
+    },
+    "NoteInvite": {
+      "title": "NoteInvite",
+      "description": "Email-targeted share invitation visible strictly to the sender and verified recipient.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noteTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recipientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["viewer", "editor"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "revoked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "noteId",
+        "noteTitle",
+        "ownerId",
+        "ownerName",
+        "recipientEmail",
+        "role",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnimatedVideo": {
+      "title": "AnimatedVideo",
+      "description": "Uploaded animated study video or motion diagram with visibility controls.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 6 short topic tags."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "public"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "videoUrl",
+        "mimeType",
+        "sizeBytes",
+        "tags",
+        "visibility",
+        "ownerId",
+        "ownerName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoredFile": {
+      "title": "StoredFile",
+      "description": "Durable cloud-stored binary file metadata (PDFs and animations) with Google Drive sync and archive state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "unlisted", "public"]
+        },
+        "archiveState": {
+          "type": "string",
+          "enum": ["active", "drive-only", "pc-only"]
+        },
+        "driveFileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driveFolderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driveWebViewLink": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "contentSha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "noteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "fileName",
+        "mimeType",
+        "sizeBytes",
+        "chunkCount",
+        "visibility",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoredFileChunk": {
+      "title": "StoredFileChunk",
+      "description": "Immutable base64-encoded binary slice belonging to a StoredFile document.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataBase64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 950000
+        }
+      },
+      "required": ["index", "ownerId", "dataBase64"]
+    },
+    "RestoreRequest": {
+      "title": "RestoreRequest",
+      "description": "Student request to restore an archived PDF or animated video from the owner's PC folder.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["note", "video"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "storedFileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "fulfilled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "targetType",
+        "targetId",
+        "fileName",
+        "title",
+        "ownerId",
+        "requesterId",
+        "requesterName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles keyed by Firebase Auth UID."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Online notes collection supporting private, unlisted, and public sharing."
+    },
+    "/notes/{noteId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/NoteMember" },
+      "description": "Collaborator access list for shared private/unlisted notes."
+    },
+    "/noteInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/NoteInvite" },
+      "description": "Targeted collaborator invitations isolated to sender and verified recipient."
+    },
+    "/animatedVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/AnimatedVideo" },
+      "description": "Uploaded animated study videos and motion graphics."
+    },
+    "/storedFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/StoredFile" },
+      "description": "Durable metadata for cloud-stored PDF and animated video files."
+    },
+    "/storedFiles/{fileId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/StoredFileChunk" },
+      "description": "Binary data chunks for durable cloud-stored files."
+    },
+    "/restoreRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RestoreRequest" },
+      "description": "User restore requests for files archived on the owner's PC."
+    }
+  }
+}

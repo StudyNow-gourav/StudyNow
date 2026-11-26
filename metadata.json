@@ -1,0 +1,8 @@
+{
+  "name": "StudyNow",
+  "description": "StudyNow: share PDF study notes online across every OS, study with StudyTutor Ai, and save selected notes in your offline vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

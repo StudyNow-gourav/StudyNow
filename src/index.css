@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Editorial Markdown Prose Styling */
+.studynow-prose {
+  color: #18181b;
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 72ch;
+}
+
+.dark .studynow-prose {
+  color: #e4e4e7;
+}
+
+.studynow-prose h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: #09090b;
+}
+
+.dark .studynow-prose h1 {
+  color: #fafafa;
+}
+
+.studynow-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+  color: #18181b;
+}
+
+.dark .studynow-prose h2 {
+  color: #f4f4f5;
+}
+
+.studynow-prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #18181b;
+}
+
+.dark .studynow-prose h3 {
+  color: #f4f4f5;
+}
+
+.studynow-prose p {
+  margin-top: 0;
+  margin-bottom: 1.15rem;
+}
+
+.studynow-prose a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .studynow-prose a {
+  color: #60a5fa;
+}
+
+.studynow-prose a:hover {
+  color: #1d4ed8;
+}
+
+.dark .studynow-prose a:hover {
+  color: #93c5fd;
+}
+
+.studynow-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.studynow-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.studynow-prose li {
+  margin-bottom: 0.35rem;
+}
+
+.studynow-prose blockquote {
+  padding: 0.25rem 1.25rem;
+  margin: 1.25rem 0;
+  background-color: #f4f4f5;
+  border-radius: 0.5rem;
+  color: #3f3f46;
+  font-style: italic;
+}
+
+.dark .studynow-prose blockquote {
+  background-color: #27272a;
+  color: #d4d4d8;
+}
+
+.studynow-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: #f4f4f5;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  color: #18181b;
+}
+
+.dark .studynow-prose code {
+  background-color: #27272a;
+  color: #f4f4f5;
+}
+
+.studynow-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  background-color: #18181b;
+  color: #f4f4f5;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+
+.dark .studynow-prose pre {
+  background-color: #09090b;
+  border: 1px solid #27272a;
+}
+
+.studynow-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.studynow-prose hr {
+  border: 0;
+  border-top: 1px solid #e4e4e7;
+  margin: 2rem 0;
+}
+
+.dark .studynow-prose hr {
+  border-top-color: #27272a;
+}
+
+.studynow-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.925rem;
+}
+
+.studynow-prose th,
+.studynow-prose td {
+  border: 1px solid #e4e4e7;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.dark .studynow-prose th,
+.dark .studynow-prose td {
+  border-color: #27272a;
+}
+
+.studynow-prose th {
+  background-color: #f4f4f5;
+  font-weight: 600;
+}
+
+.dark .studynow-prose th {
+  background-color: #27272a;
+}

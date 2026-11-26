@@ -1,0 +1,477 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['id', 'title', 'content', 'excerpt', 'tags', 'visibility', 'ownerId', 'ownerName', 'wordCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'content', 'excerpt', 'tags', 'visibility', 'ownerId', 'ownerName', 'wordCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.content is string && data.content.size() <= 100000
+        && data.excerpt is string && data.excerpt.size() <= 280
+        && data.tags is list && data.tags.size() <= 6
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() >= 1 && data.tags[0].size() <= 32))
+        && data.visibility is string && data.visibility in ['private', 'unlisted', 'public']
+        && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 50000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNoteMember(data) {
+      return data.keys().hasAll(['uid', 'ownerId', 'displayName', 'role', 'inviteId', 'addedAt'])
+        && data.keys().hasOnly(['uid', 'ownerId', 'displayName', 'role', 'inviteId', 'addedAt'])
+        && isValidId(data.uid)
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.role is string && data.role in ['viewer', 'editor']
+        && isValidId(data.inviteId)
+        && data.addedAt is timestamp;
+    }
+
+    function isValidNoteInvite(data) {
+      return data.keys().hasAll(['id', 'noteId', 'noteTitle', 'ownerId', 'ownerName', 'recipientEmail', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'noteId', 'noteTitle', 'ownerId', 'ownerName', 'recipientEmail', 'role', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.noteId)
+        && data.noteTitle is string && data.noteTitle.size() >= 1 && data.noteTitle.size() <= 160
+        && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 160
+        && data.role is string && data.role in ['viewer', 'editor']
+        && data.status is string && data.status in ['pending', 'accepted', 'revoked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnimatedVideo(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'videoUrl', 'mimeType', 'sizeBytes', 'tags', 'visibility', 'ownerId', 'ownerName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'videoUrl', 'mimeType', 'sizeBytes', 'tags', 'visibility', 'ownerId', 'ownerName', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.description is string && data.description.size() <= 2000
+        && data.videoUrl is string && data.videoUrl.size() >= 1 && data.videoUrl.size() <= 500
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 104857600
+        && data.tags is list && data.tags.size() <= 6
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() >= 1 && data.tags[0].size() <= 32))
+        && data.visibility is string && data.visibility in ['private', 'public']
+        && isValidId(data.ownerId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoredFile(data) {
+      return data.keys().hasAll(['id', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'visibility', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'visibility', 'archiveState', 'driveFileId', 'driveFolderId', 'driveWebViewLink', 'contentSha256', 'noteId', 'ownerId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80
+        && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 52428800
+        && data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 120
+        && data.visibility is string && data.visibility in ['private', 'unlisted', 'public']
+        && (!('archiveState' in data) || (data.archiveState is string && data.archiveState in ['active', 'drive-only', 'pc-only']))
+        && (!('driveFileId' in data) || isValidId(data.driveFileId))
+        && (!('driveFolderId' in data) || isValidId(data.driveFolderId))
+        && (!('driveWebViewLink' in data) || (data.driveWebViewLink is string && data.driveWebViewLink.size() >= 1 && data.driveWebViewLink.size() <= 500))
+        && (!('contentSha256' in data) || (data.contentSha256 is string && data.contentSha256.size() == 64 && data.contentSha256.matches('^[a-f0-9]{64}$')))
+        && (!('noteId' in data) || isValidId(data.noteId))
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoredFileChunk(data) {
+      return data.keys().hasAll(['index', 'ownerId', 'dataBase64'])
+        && data.keys().hasOnly(['index', 'ownerId', 'dataBase64'])
+        && data.index is int && data.index >= 0 && data.index < 120
+        && isValidId(data.ownerId)
+        && data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 950000;
+    }
+
+    function isValidRestoreRequest(data) {
+      return data.keys().hasAll(['id', 'targetType', 'targetId', 'fileName', 'title', 'ownerId', 'requesterId', 'requesterName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'targetType', 'targetId', 'storedFileId', 'fileName', 'title', 'ownerId', 'requesterId', 'requesterName', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.targetType is string && data.targetType in ['note', 'video']
+        && isValidId(data.targetId)
+        && (!('storedFileId' in data) || isValidId(data.storedFileId))
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && isValidId(data.ownerId)
+        && isValidId(data.requesterId)
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 80
+        && data.status is string && data.status in ['pending', 'fulfilled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Relational Helpers ---
+    function isNoteMember(noteId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/notes/$(noteId)/members/$(request.auth.uid));
+    }
+
+    function isNoteEditor(noteId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/notes/$(noteId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/notes/$(noteId)/members/$(request.auth.uid)).data.role == 'editor';
+    }
+
+    // --- Users Collection (PII Strictly Isolated) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL']);
+      allow delete: if false;
+    }
+
+    // --- Notes Collection ---
+    match /notes/{noteId} {
+      allow get: if isValidId(noteId) && (
+        existing().visibility == 'public'
+        || existing().visibility == 'unlisted'
+        || (isSignedIn() && (existing().ownerId == request.auth.uid || isNoteMember(noteId)))
+      );
+
+      allow list: if existing().visibility == 'public'
+        || (isSignedIn() && existing().ownerId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidNote(incoming())
+        && incoming().id == noteId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidNote(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'excerpt', 'tags', 'visibility', 'wordCount', 'ownerName', 'updatedAt']))
+          || (isNoteEditor(noteId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'excerpt', 'tags', 'wordCount', 'updatedAt']))
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(noteId)
+        && existing().ownerId == request.auth.uid;
+
+      // --- Collaborator Members Subcollection ---
+      match /members/{memberId} {
+        allow get: if isSignedIn()
+          && isValidId(noteId)
+          && isValidId(memberId)
+          && (
+            memberId == request.auth.uid
+            || existing().ownerId == request.auth.uid
+            || get(/databases/$(database)/documents/notes/$(noteId)).data.ownerId == request.auth.uid
+          );
+
+        allow list: if isSignedIn()
+          && (existing().uid == request.auth.uid || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(noteId)
+          && isValidId(memberId)
+          && isValidNoteMember(incoming())
+          && incoming().uid == memberId
+          && incoming().addedAt == request.time
+          && exists(/databases/$(database)/documents/notes/$(noteId))
+          && incoming().ownerId == get(/databases/$(database)/documents/notes/$(noteId)).data.ownerId
+          && (
+            get(/databases/$(database)/documents/notes/$(noteId)).data.ownerId == request.auth.uid
+            || (
+              memberId == request.auth.uid
+              && exists(/databases/$(database)/documents/noteInvites/$(incoming().inviteId))
+              && get(/databases/$(database)/documents/noteInvites/$(incoming().inviteId)).data.noteId == noteId
+              && get(/databases/$(database)/documents/noteInvites/$(incoming().inviteId)).data.recipientEmail == userEmailLower()
+              && get(/databases/$(database)/documents/noteInvites/$(incoming().inviteId)).data.role == incoming().role
+              && get(/databases/$(database)/documents/noteInvites/$(incoming().inviteId)).data.status == 'pending'
+            )
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(noteId)
+          && isValidId(memberId)
+          && isValidNoteMember(incoming())
+          && exists(/databases/$(database)/documents/notes/$(noteId))
+          && get(/databases/$(database)/documents/notes/$(noteId)).data.ownerId == request.auth.uid
+          && incoming().uid == existing().uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().inviteId == existing().inviteId
+          && incoming().addedAt == existing().addedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['role']);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(noteId)
+          && isValidId(memberId)
+          && (
+            memberId == request.auth.uid
+            || existing().ownerId == request.auth.uid
+            || get(/databases/$(database)/documents/notes/$(noteId)).data.ownerId == request.auth.uid
+          );
+      }
+    }
+
+    // --- Targeted Note Invites (PII Isolated to Sender & Verified Recipient) ---
+    match /noteInvites/{inviteId} {
+      allow get: if isVerifiedUser()
+        && isValidId(inviteId)
+        && (existing().ownerId == request.auth.uid || existing().recipientEmail == userEmailLower());
+
+      allow list: if isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || existing().recipientEmail == userEmailLower());
+
+      allow create: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidNoteInvite(incoming())
+        && incoming().id == inviteId
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/notes/$(incoming().noteId))
+        && get(/databases/$(database)/documents/notes/$(incoming().noteId)).data.ownerId == request.auth.uid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidNoteInvite(incoming())
+        && incoming().id == existing().id
+        && incoming().noteId == existing().noteId
+        && incoming().ownerId == existing().ownerId
+        && incoming().recipientEmail == existing().recipientEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'revoked'
+        && (
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'noteTitle', 'updatedAt']))
+          || (existing().recipientEmail == userEmailLower()
+            && existing().status == 'pending'
+            && incoming().status == 'accepted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/notes/$(existing().noteId)/members/$(request.auth.uid)))
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(inviteId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // --- Animated Videos Collection ---
+    match /animatedVideos/{videoId} {
+      allow get: if isValidId(videoId) && (
+        existing().visibility == 'public'
+        || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+
+      allow list: if existing().visibility == 'public'
+        || (isSignedIn() && existing().ownerId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(videoId)
+        && isValidAnimatedVideo(incoming())
+        && incoming().id == videoId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(videoId)
+        && isValidAnimatedVideo(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().ownerId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'tags', 'visibility', 'ownerName', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(videoId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // --- Durable Cloud Stored Files (PDFs & Videos) ---
+    match /storedFiles/{fileId} {
+      allow get: if isValidId(fileId) && (
+        existing().visibility == 'public'
+        || existing().visibility == 'unlisted'
+        || (isSignedIn() && (
+          existing().ownerId == request.auth.uid
+          || ('noteId' in existing() && isNoteMember(existing().noteId))
+        ))
+      );
+
+      allow list: if existing().visibility == 'public'
+        || (isSignedIn() && existing().ownerId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(fileId)
+        && isValidStoredFile(incoming())
+        && incoming().id == fileId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(fileId)
+        && isValidStoredFile(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().fileName == existing().fileName
+        && incoming().mimeType == existing().mimeType
+        && incoming().sizeBytes == existing().sizeBytes
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'noteId', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['driveFileId', 'driveFolderId', 'driveWebViewLink', 'contentSha256', 'archiveState', 'chunkCount', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(fileId)
+        && existing().ownerId == request.auth.uid;
+
+      match /chunks/{chunkId} {
+        allow get: if isValidId(fileId)
+          && isValidId(chunkId)
+          && exists(/databases/$(database)/documents/storedFiles/$(fileId))
+          && (
+            get(/databases/$(database)/documents/storedFiles/$(fileId)).data.visibility == 'public'
+            || get(/databases/$(database)/documents/storedFiles/$(fileId)).data.visibility == 'unlisted'
+            || (isSignedIn() && (
+              get(/databases/$(database)/documents/storedFiles/$(fileId)).data.ownerId == request.auth.uid
+              || ('noteId' in get(/databases/$(database)/documents/storedFiles/$(fileId)).data
+                && isNoteMember(get(/databases/$(database)/documents/storedFiles/$(fileId)).data.noteId))
+            ))
+          );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(fileId)
+          && isValidId(chunkId)
+          && isValidStoredFileChunk(incoming())
+          && incoming().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/storedFiles/$(fileId))
+          && get(/databases/$(database)/documents/storedFiles/$(fileId)).data.ownerId == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(fileId)
+          && isValidId(chunkId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+
+    // --- Restore Requests (For PC-Archived Files) ---
+    match /restoreRequests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().ownerId == request.auth.uid || existing().requesterId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (existing().ownerId == request.auth.uid || existing().requesterId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidRestoreRequest(incoming())
+        && incoming().id == requestId
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().targetType == 'note'
+            && exists(/databases/$(database)/documents/notes/$(incoming().targetId))
+            && get(/databases/$(database)/documents/notes/$(incoming().targetId)).data.ownerId == incoming().ownerId)
+          || (incoming().targetType == 'video'
+            && exists(/databases/$(database)/documents/animatedVideos/$(incoming().targetId))
+            && get(/databases/$(database)/documents/animatedVideos/$(incoming().targetId)).data.ownerId == incoming().ownerId)
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidRestoreRequest(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().status == 'pending'
+        && incoming().status == 'fulfilled'
+        && incoming().id == existing().id
+        && incoming().targetType == existing().targetType
+        && incoming().targetId == existing().targetId
+        && incoming().ownerId == existing().ownerId
+        && incoming().requesterId == existing().requesterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(requestId)
+        && (existing().ownerId == request.auth.uid || existing().requesterId == request.auth.uid);
+    }
+  }
+}
