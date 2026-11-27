@@ -47,9 +47,14 @@ export function Header({
           <button
             type="button"
             onClick={onLogoClick}
-            className="font-display text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+            className="inline-flex items-center gap-2 sm:gap-2.5 font-display text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
           >
-            StudyNow
+            <img
+              src="/assets/aistudio/IMG-20261004-WA0017_caad568a.jpg"
+              alt="StudyNow logo"
+              className="w-8 h-8 rounded-lg object-cover bg-white ring-1 ring-zinc-200/80 dark:ring-zinc-700 shrink-0"
+            />
+            <span>StudyNow</span>
           </button>
         </div>
 

@@ -113,9 +113,16 @@ export function SidebarDrawer({
         <div className="flex-1 overflow-y-auto">
           {/* Sidebar Header */}
           <div className="h-16 px-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-            <span className="font-display text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              StudyNow
-            </span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/assets/aistudio/IMG-20261004-WA0017_caad568a.jpg"
+                alt="StudyNow logo"
+                className="w-8 h-8 rounded-lg object-cover bg-white ring-1 ring-zinc-200/80 dark:ring-zinc-700 shrink-0"
+              />
+              <span className="font-display text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 truncate">
+                StudyNow
+              </span>
+            </div>
             <button
               type="button"
               onClick={onClose}
